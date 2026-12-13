@@ -482,5 +482,11 @@ function init(){
   const h=(location.hash||"").replace("#","");
   go(["add","brands","money"].includes(h)?h:"home");
 }
+window.PointsBridge={
+  go:go,
+  setPhoto:d=>{pendingPhoto=d;const p=$("#photo-preview");if(p){p.src=d;p.style.display="block"}},
+  refresh:()=>{renderHome();if($("#screen-money").classList.contains("on"))renderMoney()},
+  entries:()=>S.entries
+};
 document.addEventListener("DOMContentLoaded",init);
 })();
