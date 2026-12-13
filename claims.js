@@ -33,7 +33,20 @@ async function intake(){
   if(!v||!window.PointsBridge)return;
   if(v.blob){
     const fr=new FileReader();
-    fr.onload=()=>{window.PointsBridge.setPhoto(fr.result);window.PointsBridge.go("add");toast("Photo from the share sheet is in")};
+    fr.onload=async()=>{
+      let src=fr.result;
+      try{
+        const img=new Image();
+        await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=src});
+        const sc=Math.min(1,900/Math.max(img.width,img.height));
+        const c=document.createElement("canvas");
+        c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        src=c.toDataURL("image/jpeg",0.62);
+      }catch(_){/* keep the original if the canvas refuses */}
+      window.PointsBridge.setPhoto(src);window.PointsBridge.go("add");
+      toast("Photo from the share sheet is in");
+    };
     fr.readAsDataURL(v.blob);
   }else if(v.text){
     const t=$("#smart"); if(t){t.value=v.text; window.PointsBridge.go("add"); setTimeout(()=>$("#btn-parse").click(),300); toast("Text from the share sheet is in")}
