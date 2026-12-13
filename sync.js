@@ -30,10 +30,12 @@ async function api(path,opt){
 }
 
 async function signUp(mobile,pin){
-  const j=await api("/auth/v1/signup",{method:"POST",body:JSON.stringify({email:emailFor(mobile),password:"pts-"+pin})});
-  const s=j&&j.session?j.session:(j&&j.access_token?j:null);
-  if(!s)throw new Error("Account made, but no session returned. Email confirmation is still on for this project.");
-  writeAuth({access_token:s.access_token,refresh_token:s.refresh_token,user_id:(s.user&&s.user.id)||(j.user&&j.user.id),mobile});
+  /* account creation runs in an edge function: the service key never reaches the phone */
+  const r=await api("/functions/v1/create-account",{method:"POST",body:JSON.stringify({mobile,pin})});
+  if(!r||!r.ok){
+    throw new Error(r&&r.error==="too_many"?"Too many tries. Wait an hour.":"Could not create the account.");
+  }
+  await signIn(mobile,pin);
 }
 async function signIn(mobile,pin){
   const j=await api("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:emailFor(mobile),password:"pts-"+pin})});
