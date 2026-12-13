@@ -221,7 +221,7 @@ function computeActions(){
 
   // 1. money stuck: sent or flagged stalled and no credit
   Object.entries(byBrand).forEach(([id,list])=>{
-    const stuck=list.filter(e=>e.status==="stalled"||(e.status==="submitted"&&days(e.date,now)>21));
+    const stuck=list.filter(e=>e.status==="stalled"||(e.status==="submitted"&&days(e.filedOn||e.date,now)>21));
     if(stuck.length){
       const pts=stuck.reduce((a,e)=>a+(Number(e.points)||0),0);
       const oldest=Math.max(...stuck.map(e=>days(e.date,now)));
